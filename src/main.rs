@@ -1,6 +1,8 @@
+use std::net::TcpListener;
+
 use newsletter::run;
-use std::io::Error;
 #[tokio::main]
-async fn main() -> Result<(), Error> {
-    run().await
+async fn main() -> Result<(), std::io::Error> {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("Failed to bind a random port");
+    run(listener)?.await
 }
