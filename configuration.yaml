@@ -1,0 +1,7 @@
+application_port: 2137
+db:
+  host: "127.0.0.1"
+  port: 5432
+  username: "postgres"
+  password: "pg_password"
+  db_name: "newsletter"
