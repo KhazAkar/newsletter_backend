@@ -4,7 +4,7 @@ on: [push, pull_request]
 jobs:
   lint:
     name: cargo clippy
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     steps:
       - name: "Checks out code"
         uses: actions/checkout@v4
@@ -14,7 +14,7 @@ jobs:
         run: cargo clippy -- -Dwarnings -Adead_code
   test:
     name: cargo test
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     env:
       DATABASE_URL: ${{ secrets.PG_CONN_STRING }}
     services:
