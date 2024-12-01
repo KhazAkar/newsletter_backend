@@ -6,15 +6,31 @@ jobs:
     name: cargo clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo clippy -- -Dwarnings -Adead_code
+      - name: "Checks out code"
+        uses: actions/checkout@v4
+      - name: "Installs rust toolchain"
+        uses: dtolnay/rust-toolchain@stable
+      - name: "Lint the code"
+        run: cargo clippy -- -Dwarnings -Adead_code
   test:
     name: cargo test
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: ${{ secrets.PG_CONN_STRING }}
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.PG_PWD }}
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test
+      - name: "Checks out code"
+        uses: actions/checkout@v4
+      - name: "Installs rust toolchain"
+        uses: dtolnay/rust-toolchain@stable
+      - name: "Run the tests"
+        run: cargo test
