@@ -3,5 +3,5 @@ db:
   host: "127.0.0.1"
   port: 5432
   username: "postgres"
-  password: "pg_password"
+  password: "pg_passwd"
   db_name: "newsletter"

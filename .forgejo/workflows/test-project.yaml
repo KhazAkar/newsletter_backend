@@ -1,0 +1,20 @@
+name: test and linting
+on: [push, pull_request]
+
+jobs:
+  lint:
+    name: cargo clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo clippy -- -Dwarnings -Adead_code
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.PG_CONN_STRING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
