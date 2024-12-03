@@ -1,6 +1,7 @@
-use newsletter::configuration::get_configuration;
-use sqlx::PgPool;
+use newsletter::configuration::{get_configuration, DatabaseSettings};
+use sqlx::{Connection, Executor, PgConnection, PgPool};
 use std::net::TcpListener;
+use uuid::Uuid;
 
 pub struct TestApp {
     pub address: String,
@@ -70,10 +71,9 @@ async fn subscribe_returns_a_400_when_data_is_missing() {
 async fn spawn_app() -> TestApp {
     let listener = TcpListener::bind("127.0.0.1:0").expect("Failed to bind a random port");
     let port = listener.local_addr().unwrap().port();
-    let confiuration = get_configuration().expect("Unable to load configuration");
-    let connection_pool = PgPool::connect(&confiuration.db.conn_string())
-        .await
-        .expect("Failed to connect to postgres DB");
+    let mut configuration = get_configuration().expect("Unable to load configuration");
+    configuration.db.db_name = Uuid::new_v4().to_string();
+    let connection_pool = configure_database(&configuration.db).await;
     let server = newsletter::startup::run(listener, connection_pool.clone())
         .expect("Failed to bind address");
     let _ = tokio::spawn(server);
@@ -82,4 +82,28 @@ async fn spawn_app() -> TestApp {
         address,
         db_pool: connection_pool,
     }
+}
+
+pub async fn configure_database(config: &DatabaseSettings) -> PgPool {
+    let maintenance_settings = DatabaseSettings {
+        db_name: String::from("postgres"),
+        username: String::from("postgres"),
+        password: String::from("pg_passwd"),
+        ..config.clone()
+    };
+    let mut connection = PgConnection::connect(&maintenance_settings.conn_string())
+        .await
+        .expect("Unable to connect to postgres DB before creation of DB");
+    connection
+        .execute(format!(r#"CREATE DATABASE "{}";"#, config.db_name).as_str())
+        .await
+        .expect("Failed to create database");
+    let connection_pool = PgPool::connect(&config.conn_string())
+        .await
+        .expect("Failed to connect to postgres DB after creation of DB");
+    sqlx::migrate!("./migrations")
+        .run(&connection_pool)
+        .await
+        .expect("Failed to migrate the DB");
+    connection_pool
 }
