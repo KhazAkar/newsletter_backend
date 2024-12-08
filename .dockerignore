@@ -1,6 +1,6 @@
 .env
 target/
 tests/
-Dockerfile
+Containerfile
 scripts/
 migrations/
