@@ -107,14 +107,14 @@ pub async fn configure_database(config: &DatabaseSettings) -> PgPool {
         password: SecretString::from("pg_passwd".to_string()),
         ..config.clone()
     };
-    let mut connection = PgConnection::connect(&maintenance_settings.conn_string())
+    let mut connection = PgConnection::connect_with(&maintenance_settings.conn_options())
         .await
         .expect("Unable to connect to postgres DB before creation of DB");
     connection
         .execute(format!(r#"CREATE DATABASE "{}";"#, config.db_name).as_str())
         .await
         .expect("Failed to create database");
-    let connection_pool = PgPool::connect(&config.conn_string())
+    let connection_pool = PgPool::connect_with(config.conn_options())
         .await
         .expect("Failed to connect to postgres DB after creation of DB");
     sqlx::migrate!("./migrations")

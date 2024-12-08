@@ -1,0 +1,4 @@
+app_settings:
+  host: "127.0.0.1"
+db:
+  require_ssl: true
