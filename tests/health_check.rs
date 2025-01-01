@@ -92,7 +92,7 @@ async fn spawn_app() -> TestApp {
     let connection_pool = configure_database(&configuration.db).await;
     let server = newsletter::startup::run(listener, connection_pool.clone())
         .expect("Failed to bind address");
-    let _ = tokio::spawn(server);
+    tokio::spawn(server);
     let address = format!("http://127.0.0.1:{}", port);
     TestApp {
         address,
