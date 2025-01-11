@@ -28,6 +28,7 @@ tracing-subscriber = { version = "0.3.19", features = [
 ] }
 unicode-segmentation = "1.12.0"
 uuid = { version = "1.11.0", features = ["v4"] }
+validator = "0.19.0"
 
 [dependencies.sqlx]
 version = "0.8.2"
@@ -43,4 +44,5 @@ features = [
 
 [dev-dependencies]
 claims = "0.8.0"
+fake = "3.1.0"
 reqwest = "0.12.9"
