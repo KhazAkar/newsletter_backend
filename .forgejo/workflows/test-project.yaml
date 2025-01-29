@@ -1,9 +1,9 @@
-name: test and linting
+name: test_and_linting
 on: [push, pull_request]
 
 jobs:
   lint:
-    name: cargo clippy
+    name: cargo_clippy
     runs-on: codeberg-tiny
     steps:
       - name: "Checks out code"
@@ -14,25 +14,25 @@ jobs:
           components: clippy
       - name: "Lint the code"
         run: cargo clippy -- -Dwarnings -Adead_code
-  # test:
-  #   name: cargo test
-  #   runs-on: codeberg-tiny
-  #   env:
-  #     DATABASE_URL: ${{ secrets.PG_CONN_STRING }}
-  #   services:
-  #     postgres:
-  #       image: postgres
-  #       env:
-  #         POSTGRES_PASSWORD: ${{ secrets.PG_PWD }}
-  #       options: >-
-  #         --health-cmd pg_isready
-  #         --health-interval 10s
-  #         --health-timeout 5s
-  #         --health-retries 5
-  #   steps:
-  #     - name: "Checks out code"
-  #       uses: https://code.forgejo.org/actions/checkout@v4
-  #     - name: "Installs rust toolchain"
-  #       uses: https://code.forgejo.org/msrd0/rust-toolchain@stable
-  #     - name: "Run the tests"
-  #       run: DATABASE_URL=${{ secret.DB_CONN_STRING }} cargo test
+  test:
+    name: cargo_test
+    runs-on: codeberg-tiny
+    env:
+      DATABASE_URL: ${{ secrets.PG_CONN_STRING }}
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.PG_PWD }}
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: "Checks out code"
+        uses: https://code.forgejo.org/actions/checkout@v4
+      - name: "Installs rust toolchain"
+        uses: https://code.forgejo.org/msrd0/rust-toolchain@stable
+      - name: "Run the tests"
+        run: DATABASE_URL=${{ secret.DB_CONN_STRING }} cargo test
